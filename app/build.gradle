@@ -5,6 +5,12 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.serialization' version '1.9.25'
 }
 
+def releaseSigningFile = rootProject.file("keystore.properties")
+def releaseSigning = new Properties()
+if (releaseSigningFile.isFile()) {
+    releaseSigningFile.withInputStream { releaseSigning.load(it) }
+}
+
 android {
     namespace 'com.evchargecalculator.android'
     compileSdk 36
@@ -23,17 +29,21 @@ android {
     }
 
     signingConfigs {
-        release {
-            storeFile file("${rootDir}/upload-keystore.jks")
-            storePassword "EVCharge2026Pass"
-            keyAlias "evcharge"
-            keyPassword "EVCharge2026Pass"
+        if (releaseSigningFile.isFile()) {
+            release {
+                storeFile rootProject.file(releaseSigning.getProperty("storeFile"))
+                storePassword releaseSigning.getProperty("storePassword")
+                keyAlias releaseSigning.getProperty("keyAlias")
+                keyPassword releaseSigning.getProperty("keyPassword")
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            if (releaseSigningFile.isFile()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

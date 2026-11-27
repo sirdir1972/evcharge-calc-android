@@ -53,16 +53,18 @@ fun MainScreen(
     // go-eCharger states
     val goEChargerApi = remember { GoEChargerApi() }
     val scope = rememberCoroutineScope()
+    val chargerAddress = settingsManager.goEChargerIpAddress.value.trim()
+    val chargerConfigured = settingsManager.goEChargerEnabled.value && chargerAddress.isNotBlank()
+    var chargerLimit by remember(chargerConfigured, chargerAddress) {
+        mutableStateOf<GoEChargerResult<Double>?>(null)
+    }
     var pushingLimit by remember { mutableStateOf(false) }
-    var pushResult by remember { mutableStateOf<String?>(null) }
-    val pushSuccessMsg = stringResource(R.string.goe_limit_success)
+    var pushResult by remember(chargerConfigured, chargerAddress) {
+        mutableStateOf<GoEChargerLimitUpdate?>(null)
+    }
 
-    // Clear push result after 5 seconds
-    LaunchedEffect(pushResult) {
-        if (pushResult != null) {
-            kotlinx.coroutines.delay(5000)
-            pushResult = null
-        }
+    LaunchedEffect(chargerConfigured, chargerAddress) {
+        if (chargerConfigured) chargerLimit = goEChargerApi.readEnergyLimit(chargerAddress)
     }
 
     // Update text fields when sliders change
@@ -374,6 +376,11 @@ fun MainScreen(
                     fontWeight = FontWeight.SemiBold
                 )
 
+                val energyNeeded = settingsManager.calculateRequiredEnergy(
+                    from = currentSOC.toDouble(),
+                    to = targetSOC.toDouble()
+                )
+
                 if (targetSOC < currentSOC) {
                     Text(
                         text = stringResource(R.string.target_lower_warning),
@@ -389,10 +396,6 @@ fun MainScreen(
                     )
                 } else {
                     val socIncrease = targetSOC - currentSOC
-                    val energyNeeded = settingsManager.calculateRequiredEnergy(
-                        from = currentSOC.toDouble(),
-                        to = targetSOC.toDouble()
-                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -426,16 +429,25 @@ fun MainScreen(
                             )
                         }
                     }
+                }
 
-                    // go-eCharger Push Limit Section (only if enabled and connected)
-                    if (settingsManager.goEChargerEnabled.value &&
-                        settingsManager.goEChargerConnectionStatus.value.startsWith("✓") &&
-                        targetSOC > currentSOC) {
+                if (chargerConfigured) {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    val readback = chargerLimit
+                    val actualWh = readback?.data
+                    val statusText = when {
+                        pushingLimit -> stringResource(R.string.goe_limit_verifying)
+                        readback == null -> stringResource(R.string.goe_limit_loading)
+                        !readback.success -> stringResource(R.string.goe_limit_unavailable)
+                        actualWh == null -> stringResource(R.string.goe_limit_disabled)
+                        else -> stringResource(R.string.goe_limit_actual, actualWh / 1000)
+                    }
+                    Text(statusText, style = MaterialTheme.typography.bodyMedium)
 
-                        val energyNeededRounded = kotlin.math.ceil(energyNeeded * 10.0) / 10.0
-                        val energyNeededWh = energyNeededRounded * 1000
+                    if (targetSOC > currentSOC && energyNeeded.isFinite() && energyNeeded > 0) {
+                        val energyNeededRounded = ceil(energyNeeded * 10.0) / 10.0
+                        val energyNeededWh = (energyNeededRounded * 1000).roundToInt()
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -448,7 +460,7 @@ fun MainScreen(
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
-                                text = stringResource(R.string.energy_limit_wh_format, energyNeededWh.toInt()),
+                                text = stringResource(R.string.energy_limit_wh_format, energyNeededWh),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -456,25 +468,24 @@ fun MainScreen(
 
                         Button(
                             onClick = {
-                                scope.launch {
+                                if (!pushingLimit) {
                                     pushingLimit = true
                                     pushResult = null
-
-                                    val energyResult = goEChargerApi.setEnergyLimit(
-                                        settingsManager.goEChargerIpAddress.value,
-                                        energyNeededWh
-                                    )
-
-                                    pushingLimit = false
-
-                                    if (energyResult.success) {
-                                        pushResult = pushSuccessMsg
-                                    } else {
-                                        pushResult = "✗ ${energyResult.error ?: "Failed"}"
+                                    scope.launch {
+                                        try {
+                                            val result = goEChargerApi.setEnergyLimit(
+                                                chargerAddress,
+                                                energyNeededWh
+                                            )
+                                            chargerLimit = result.readback
+                                            pushResult = result
+                                        } finally {
+                                            pushingLimit = false
+                                        }
                                     }
                                 }
                             },
-                            enabled = !pushingLimit,
+                            enabled = !pushingLimit && readback != null,
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary
@@ -498,20 +509,23 @@ fun MainScreen(
                                 Text(stringResource(R.string.btn_set_energy_limit), fontWeight = FontWeight.SemiBold)
                             }
                         }
+                    }
 
-                        if (pushResult != null) {
-                            Text(
-                                text = pushResult!!,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Medium,
-                                color = when {
-                                    pushResult!!.startsWith("✓") -> Color(0xFF4CAF50)
-                                    pushResult!!.startsWith("✗") -> Color(0xFFF44336)
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                    pushResult?.let { result ->
+                        val message = if (result.confirmed) {
+                            stringResource(R.string.goe_limit_success)
+                        } else {
+                            stringResource(R.string.goe_limit_unconfirmed)
                         }
+                        Text(
+                            text = if (result.error == null) message else "$message (${result.error})",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (result.confirmed) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            }
+                        )
                     }
                 }
             }

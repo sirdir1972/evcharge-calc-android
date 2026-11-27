@@ -37,6 +37,12 @@
     <string name="btn_set_energy_limit">Set Energy Limit</string>
     <string name="btn_pushing">Pushing…</string>
     <string name="goe_limit_success">✓ Energy limit set successfully</string>
+    <string name="goe_limit_actual">Charger limit: %1$.3f kWh</string>
+    <string name="goe_limit_disabled">Charger limit: disabled</string>
+    <string name="goe_limit_loading">Reading charger limit…</string>
+    <string name="goe_limit_verifying">Checking charger limit…</string>
+    <string name="goe_limit_unavailable">Charger limit unavailable</string>
+    <string name="goe_limit_unconfirmed">The charger limit could not be confirmed after 3 attempts.</string>
     <string name="test">Test</string>
     <string name="testing">Testing…</string>
     <string name="connection_status">Connection Status:</string>

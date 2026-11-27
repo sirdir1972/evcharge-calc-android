@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- Display the configured go-e Charger energy limit when opening the calculator.
+- Verify each energy-limit update against the charger’s reported value and retry up to twice if it cannot be confirmed.
+- Load release signing credentials from a local, ignored file.
+
 ## [1.1] - 2026-08-13 (versionCode 3)
 
 ### Added
