@@ -126,7 +126,7 @@
         <p>Alle von Ihnen vorgenommenen Einstellungen (z. B. Batteriekapazität, Ladeverluste, Akkugesundheit/SOH, Ziel-SOC und optional die IP-Adresse Ihrer Wallbox) werden <strong>ausschließlich lokal</strong> auf Ihrem Endgerät gespeichert.</p>
         <ul>
             <li>Diese Daten verlassen Ihr Gerät zu keinem Zeitpunkt in Richtung eines externen Servers.</li>
-            <li>Auf dem Gerät gespeicherte Renault-Anmeldedaten sind vom Android-Backup ausgeschlossen.</li>
+            <li>Auf dem Gerät gespeicherte Renault-Anmeldedaten sind von Geräte-Backups ausgeschlossen.</li>
             <li>Beim Deinstallieren der App werden diese lokalen Einstellungen automatisch vollständig gelöscht.</li>
         </ul>
 
@@ -137,11 +137,11 @@
             <li>Es findet keine Kommunikation über externe Cloud-Dienste oder Server von Dritten statt.</li>
         </ul>
 
-        <h2>4. Optionaler Login mit Ihrem Renault-Konto (Android)</h2>
-        <p>In der Android-App können Sie sich freiwillig mit Ihrem bestehenden <strong>My Renault</strong>-Konto anmelden, damit der aktuelle Ladestand (SOC) Ihres Fahrzeugs automatisch übernommen wird. Ohne Anmeldung funktioniert die App unverändert; der Ladestand kann jederzeit manuell eingestellt werden.</p>
+        <h2>4. Optionaler Login mit Ihrem Renault-Konto</h2>
+        <p>In der App können Sie sich freiwillig mit Ihrem bestehenden <strong>My Renault</strong>-Konto anmelden, damit der aktuelle Ladestand (SOC) Ihres Fahrzeugs automatisch übernommen wird. Ohne Anmeldung funktioniert die App unverändert; der Ladestand kann jederzeit manuell eingestellt werden.</p>
         <ul>
             <li>E-Mail-Adresse und Passwort werden über eine verschlüsselte Verbindung (HTTPS) <strong>direkt an die Server von Renault</strong> übermittelt. Der Entwickler erhält diese Daten nicht.</li>
-            <li>Das Passwort wird <strong>nicht gespeichert</strong>. Auf dem Gerät gespeichert werden nur das von Renault ausgestellte Anmelde-Token (verschlüsselt mit dem Android Keystore), Ihre E-Mail-Adresse, Renault-Konto-ID, das Land sowie FIN und Bezeichnung Ihrer Fahrzeuge.</li>
+            <li>Das Passwort wird <strong>nicht gespeichert</strong>. Auf dem Gerät gespeichert werden nur das von Renault ausgestellte Anmelde-Token (unter Android verschlüsselt mit dem Android Keystore, unter iOS im Schlüsselbund nur auf diesem Gerät), Ihre E-Mail-Adresse, Renault-Konto-ID, das Land sowie FIN und Bezeichnung Ihrer Fahrzeuge.</li>
             <li>Für das Abrufen des Ladestands sendet die App das Token, Ihre Konto-ID und die FIN Ihres Fahrzeugs an Renault.</li>
             <li>Mit „Abmelden“ in den Einstellungen bzw. beim Deinstallieren der App werden diese Daten vom Gerät gelöscht.</li>
             <li>Für die Verarbeitung Ihrer Daten bei Renault gilt die Datenschutzerklärung von Renault. EVCharge Calc ist keine offizielle App von Renault und steht in keiner Verbindung zu Renault.</li>
@@ -174,7 +174,7 @@
         <p>All settings entered by you (such as usable battery capacity, charging efficiency, battery health/SOH, target SOC, and optional wallbox IP address) are stored <strong>strictly locally</strong> on your mobile device.</p>
         <ul>
             <li>These configuration parameters never leave your device and are never sent to external servers.</li>
-            <li>Renault sign-in data stored on the device is excluded from Android backups.</li>
+            <li>Renault sign-in data stored on the device is excluded from device backups.</li>
             <li>Uninstalling the app removes all stored local preferences immediately.</li>
         </ul>
 
@@ -185,11 +185,11 @@
             <li>No data is transmitted over the internet or through third-party cloud services.</li>
         </ul>
 
-        <h2>4. Optional Sign-in with Your Renault Account (Android)</h2>
-        <p>In the Android app you may optionally sign in with your existing <strong>My Renault</strong> account so that your car's current state of charge (SOC) is filled in automatically. The app works the same without signing in, and the state of charge can always be set manually.</p>
+        <h2>4. Optional Sign-in with Your Renault Account</h2>
+        <p>In the app you may optionally sign in with your existing <strong>My Renault</strong> account so that your car's current state of charge (SOC) is filled in automatically. The app works the same without signing in, and the state of charge can always be set manually.</p>
         <ul>
             <li>Your email address and password are sent over an encrypted connection (HTTPS) <strong>directly to Renault's servers</strong>. The developer never receives them.</li>
-            <li>Your password is <strong>not stored</strong>. The device stores only the sign-in token issued by Renault (encrypted with the Android Keystore), your email address, Renault account ID, country, and the VIN and name of your vehicles.</li>
+            <li>Your password is <strong>not stored</strong>. The device stores only the sign-in token issued by Renault (encrypted with the Android Keystore on Android, and in the Keychain on this device only on iOS), your email address, Renault account ID, country, and the VIN and name of your vehicles.</li>
             <li>To read the state of charge, the app sends the token, your account ID and your vehicle's VIN to Renault.</li>
             <li>Signing out in Settings, or uninstalling the app, deletes this data from the device.</li>
             <li>Renault's own privacy policy applies to how Renault processes your data. EVCharge Calc is not an official Renault app and is not affiliated with Renault.</li>
