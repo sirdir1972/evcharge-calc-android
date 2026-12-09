@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds get a distinct launcher name so they can be told apart from the Play Store version. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:label="EV Charge (Debug)"
+        tools:replace="android:label">
+        <activity
+            android:name=".MainActivity"
+            android:label="EV Charge (Debug)"
+            tools:replace="android:label" />
+    </application>
+</manifest>

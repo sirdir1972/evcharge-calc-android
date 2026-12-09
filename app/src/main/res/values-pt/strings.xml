@@ -3,15 +3,11 @@
     <string name="current_charge">Carga atual</string>
     <string name="target_charge">Carga pretendida</string>
     <string name="charge_required">Carga necessária</string>
-    <string name="energy_needed">Energia necessária</string>
-    <string name="soc_increase">Aumento do SOC</string>
     <string name="effective_capacity">Capacidade efetiva</string>
     <string name="settings">Definições</string>
-    <string name="open_settings">Abrir definições</string>
     <string name="battery_capacity">Capacidade da bateria</string>
     <string name="state_of_health">Estado de saúde</string>
     <string name="charge_losses">Perdas de carregamento</string>
-    <string name="quick_presets">Predefinições rápidas</string>
     <string name="preset_daily_80">Diário 80%</string>
     <string name="preset_top_up_90">Recarga 90%</string>
     <string name="preset_road_trip_100">Viagem 100%</string>
@@ -28,13 +24,10 @@
     
     <!-- go-eCharger -->
     <string name="goe_integration">Integração go-eCharger</string>
-    <string name="goe_control_title">Controlo go-eCharger</string>
     <string name="enable_goe">Ativar go-eCharger</string>
     <string name="enable_goe_desc">Enviar limites de carga para o carregador</string>
     <string name="charger_ip_address">Endereço IP do carregador</string>
-    <string name="energy_limit_format">Limite de energia: %1$.1f kWh</string>
-    <string name="energy_limit_wh_format">(%1$d Wh)</string>
-    <string name="btn_set_energy_limit">Definir limite de energia</string>
+    <string name="btn_set_limit_format">Definir limite de %1$.2f kWh</string>
     <string name="btn_pushing">A enviar…</string>
     <string name="goe_limit_success">✓ Limite de energia definido com sucesso</string>
     <string name="test">Testar</string>
@@ -53,4 +46,37 @@
     <string name="error_target_higher_than_current">A carga pretendida deve ser superior à carga atual</string>
     <string name="language">Idioma</string>
     <string name="system_default">Padrão do sistema</string>
+
+    <!-- go-eCharger limit -->
+    <string name="goe_error_refused">Recusado – verifique o IP e o Wi-Fi</string>
+    <string name="goe_error_timeout">O carregador não responde</string>
+    <string name="goe_limit_reload">Recarregar limite do carregador</string>
+    <string name="goe_limit_actual">Definido agora no carregador: %1$.2f kWh</string>
+    <string name="goe_limit_disabled">Definido agora no carregador: sem limite</string>
+    <string name="goe_limit_loading">A ler o limite do carregador…</string>
+    <string name="goe_limit_verifying">A verificar o limite do carregador…</string>
+    <string name="goe_limit_unavailable">Limite do carregador indisponível</string>
+    <string name="goe_limit_unconfirmed">Não foi possível confirmar o limite do carregador após 3 tentativas.</string>
+    <string name="incl_losses_format">incl. %1$d%% de perda</string>
+
+    <!-- Renault account -->
+    <string name="renault_account">Conta Renault (opcional)</string>
+    <string name="renault_account_desc">Inicie sessão com a sua conta My Renault para ler o nível de carga atual do carro. Ainda pode defini-lo manualmente.</string>
+    <string name="renault_email">E-mail</string>
+    <string name="renault_password">Palavra-passe</string>
+    <string name="renault_country">País</string>
+    <string name="renault_login">Iniciar sessão</string>
+    <string name="renault_logout">Terminar sessão</string>
+    <string name="renault_signed_in_as">Sessão iniciada como %1$s</string>
+    <string name="renault_vehicle">Veículo</string>
+    <string name="renault_privacy_note">A palavra-passe não é guardada. Usa a interface não oficial My Renault, que pode deixar de funcionar a qualquer momento.</string>
+    <string name="renault_soc_from_car">Do carro: %1$d%%</string>
+    <string name="renault_soc_from_car_at">Do carro: %1$d%% (%2$s)</string>
+    <string name="renault_soc_loading">A ler o nível de carga do carro…</string>
+    <string name="renault_refresh">Ler nível de carga do carro</string>
+    <string name="renault_error_credentials">E-mail ou palavra-passe incorretos</string>
+    <string name="renault_error_session">A sessão Renault expirou. Inicie sessão novamente nas Definições.</string>
+    <string name="renault_error_network">Sem ligação à Renault</string>
+    <string name="renault_error_no_vehicle">Nenhum veículo encontrado nesta conta</string>
+    <string name="renault_error_api">Erro Renault: %1$s</string>
 </resources>

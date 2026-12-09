@@ -1,6 +1,7 @@
 package com.evchargecalculator.android
 
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,11 +28,16 @@ class MainActivity : ComponentActivity() {
             val context = LocalContext.current
 
             val targetLocale = remember(selectedLanguage) {
-                if (selectedLanguage.isEmpty()) {
-                    Locale.getDefault()
+                val locale = if (selectedLanguage.isEmpty()) {
+                    // Not Locale.getDefault(): it is overridden below once a language was chosen
+                    Resources.getSystem().configuration.locales[0]
                 } else {
                     Locale.forLanguageTag(selectedLanguage)
                 }
+                // Number formatting with String.format uses the default locale; keep it in step
+                // with the app language so decimal separators match the translated texts.
+                Locale.setDefault(locale)
+                locale
             }
 
             val localizedContext = remember(targetLocale, context) {

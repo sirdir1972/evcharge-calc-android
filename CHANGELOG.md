@@ -2,7 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## [1.3] - 2026-12-09 (versionCode 5)
+
+- Optional My Renault sign-in in Settings: reads the current charge level from the car on app start or on demand. The value can still be changed manually. Only an encrypted login token is stored, never the password, and it is excluded from backups.
+- Ship all translations in the app bundle so the in-app language picker works for Play Store installs.
+- Add missing translations for go-e charger limit messages.
+- Clearer charger limit texts: “Currently set on charger” with a reload button, and the calculated value on the “Set … kWh limit” button. Limits are sent to 0.01 kWh, matching the displayed value.
+- SOC sliders snap to whole percent, so the calculation matches the shown values and presets.
+- go-e connection status is translated.
+- Numbers use the decimal separator of the selected app language, and the keyboard is told that language.
+- Release builds are shrunk with R8 (app bundle about 2.9 MB instead of 10.7 MB).
+- Debug builds install next to the Play Store version as “EV Charge (Debug)”.
+
+## [1.2] (versionCode 4)
 
 - Display the configured go-e Charger energy limit when opening the calculator.
 - Verify each energy-limit update against the charger’s reported value and retry up to twice if it cannot be confirmed.
