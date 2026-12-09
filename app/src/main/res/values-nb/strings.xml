@@ -3,15 +3,11 @@
     <string name="current_charge">Nåværende ladenivå</string>
     <string name="target_charge">Ønsket ladenivå</string>
     <string name="charge_required">Ladebehov</string>
-    <string name="energy_needed">Nødvendig energi</string>
-    <string name="soc_increase">SOC-økning</string>
     <string name="effective_capacity">Effektiv kapasitet</string>
     <string name="settings">Innstillinger</string>
-    <string name="open_settings">Åpne innstillinger</string>
     <string name="battery_capacity">Batterikapasitet</string>
     <string name="state_of_health">Batteritilstand</string>
     <string name="charge_losses">Ladetap</string>
-    <string name="quick_presets">Hurtigvalg</string>
     <string name="preset_daily_80">Daglig 80%</string>
     <string name="preset_top_up_90">Topping 90%</string>
     <string name="preset_road_trip_100">Langtur 100%</string>
@@ -28,13 +24,10 @@
     
     <!-- go-eCharger -->
     <string name="goe_integration">go-eCharger integrasjon</string>
-    <string name="goe_control_title">go-eCharger styring</string>
     <string name="enable_goe">Aktiver go-eCharger</string>
     <string name="enable_goe_desc">Send ladegrenser til laderen</string>
     <string name="charger_ip_address">Laderens IP-adresse</string>
-    <string name="energy_limit_format">Energigrense: %1$.1f kWh</string>
-    <string name="energy_limit_wh_format">(%1$d Wh)</string>
-    <string name="btn_set_energy_limit">Angi energigrense</string>
+    <string name="btn_set_limit_format">Sett grense på %1$.2f kWh</string>
     <string name="btn_pushing">Sender…</string>
     <string name="goe_limit_success">✓ Energigrense satt</string>
     <string name="test">Test</string>
@@ -53,4 +46,37 @@
     <string name="error_target_higher_than_current">Ønsket ladenivå bør være høyere enn nåværende</string>
     <string name="language">Språk</string>
     <string name="system_default">Systemstandard</string>
+
+    <!-- go-eCharger limit -->
+    <string name="goe_error_refused">Avvist – sjekk IP og Wi-Fi</string>
+    <string name="goe_error_timeout">Laderen svarer ikke</string>
+    <string name="goe_limit_reload">Last inn ladergrensen på nytt</string>
+    <string name="goe_limit_actual">Nå satt på laderen: %1$.2f kWh</string>
+    <string name="goe_limit_disabled">Nå satt på laderen: ingen grense</string>
+    <string name="goe_limit_loading">Leser ladergrense…</string>
+    <string name="goe_limit_verifying">Kontrollerer ladergrense…</string>
+    <string name="goe_limit_unavailable">Ladergrense utilgjengelig</string>
+    <string name="goe_limit_unconfirmed">Ladergrensen kunne ikke bekreftes etter 3 forsøk.</string>
+    <string name="incl_losses_format">inkl. %1$d%% tap</string>
+
+    <!-- Renault account -->
+    <string name="renault_account">Renault-konto (valgfritt)</string>
+    <string name="renault_account_desc">Logg inn med My Renault-kontoen for å lese gjeldende ladenivå fra bilen. Du kan fortsatt angi det manuelt.</string>
+    <string name="renault_email">E-post</string>
+    <string name="renault_password">Passord</string>
+    <string name="renault_country">Land</string>
+    <string name="renault_login">Logg inn</string>
+    <string name="renault_logout">Logg ut</string>
+    <string name="renault_signed_in_as">Logget inn som %1$s</string>
+    <string name="renault_vehicle">Kjøretøy</string>
+    <string name="renault_privacy_note">Passordet lagres ikke. Bruker det uoffisielle My Renault-grensesnittet, som kan slutte å virke når som helst.</string>
+    <string name="renault_soc_from_car">Fra bilen: %1$d%%</string>
+    <string name="renault_soc_from_car_at">Fra bilen: %1$d%% (%2$s)</string>
+    <string name="renault_soc_loading">Leser ladenivå fra bilen…</string>
+    <string name="renault_refresh">Les ladenivå fra bilen</string>
+    <string name="renault_error_credentials">Feil e-post eller passord</string>
+    <string name="renault_error_session">Renault-økten er utløpt. Logg inn på nytt i innstillingene.</string>
+    <string name="renault_error_network">Ingen forbindelse til Renault</string>
+    <string name="renault_error_no_vehicle">Fant ingen kjøretøy på denne kontoen</string>
+    <string name="renault_error_api">Renault-feil: %1$s</string>
 </resources>

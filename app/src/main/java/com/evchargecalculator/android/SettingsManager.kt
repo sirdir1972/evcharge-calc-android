@@ -4,46 +4,13 @@ import android.app.Application
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.State
 import androidx.lifecycle.AndroidViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 import kotlin.math.max
-
-data class BatterySettings(
-    val batteryCapacity: Float,
-    val stateOfHealth: Float,
-    val chargeLosses: Float
-)
-
-data class GoEChargerSettings(
-    val enabled: Boolean,
-    val ipAddress: String,
-    val connectionStatus: String
-)
 
 class SettingsManager(application: Application) : AndroidViewModel(application) {
     private val preferences = application.getSharedPreferences("ev_settings", android.content.Context.MODE_PRIVATE)
     
-    private val _settings = MutableStateFlow(
-        BatterySettings(
-            batteryCapacity = preferences.getFloat("batteryCapacity", 75.0f),
-            stateOfHealth = preferences.getFloat("stateOfHealth", 0.95f),
-            chargeLosses = preferences.getFloat("chargeLosses", 0.10f)
-        )
-    )
-    val settings: StateFlow<BatterySettings> = _settings.asStateFlow()
-    
-    // go-eCharger settings
-    private val _goEChargerSettings = MutableStateFlow(
-        GoEChargerSettings(
-            enabled = preferences.getBoolean("goEChargerEnabled", false),
-            ipAddress = preferences.getString("goEChargerIpAddress", "") ?: "",
-            connectionStatus = preferences.getString("goEChargerConnectionStatus", "Not tested") ?: "Not tested"
-        )
-    )
-    val goEChargerSettings: StateFlow<GoEChargerSettings> = _goEChargerSettings.asStateFlow()
-    
-    // Legacy compatibility properties for SettingsScreen
     private val _batteryCapacity = mutableStateOf(
         preferences.getFloat("batteryCapacity", 75.0f).toDouble()
     )
@@ -59,7 +26,7 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
     )
     val chargeLosses: State<Double> = _chargeLosses
     
-    // Legacy compatibility for go-eCharger settings in SettingsScreen
+    // go-eCharger settings
     private val _goEChargerEnabled = mutableStateOf(
         preferences.getBoolean("goEChargerEnabled", false)
     )
@@ -70,10 +37,21 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
     )
     val goEChargerIpAddress: State<String> = _goEChargerIpAddress
     
-    private val _goEChargerConnectionStatus = mutableStateOf(
-        preferences.getString("goEChargerConnectionStatus", "Not tested") ?: "Not tested"
-    )
-    val goEChargerConnectionStatus: State<String> = _goEChargerConnectionStatus
+    private val _goEChargerConnectionStatus = mutableStateOf(loadGoEChargerConnectionStatus())
+    val goEChargerConnectionStatus: State<GoEConnectionStatus> = _goEChargerConnectionStatus
+
+    private fun loadGoEChargerConnectionStatus(): GoEConnectionStatus {
+        val stored = preferences.getString("goEChargerConnectionStatus", null) ?: return GoEConnectionStatus.UNTESTED
+        GoEConnectionStatus.entries.firstOrNull { it.name == stored }?.let {
+            return if (it == GoEConnectionStatus.TESTING) GoEConnectionStatus.UNTESTED else it
+        }
+        // Versions up to 1.2 stored English display text
+        return when {
+            stored.startsWith("✓") -> GoEConnectionStatus.CONNECTED
+            stored.startsWith("✗") -> GoEConnectionStatus.FAILED
+            else -> GoEConnectionStatus.UNTESTED
+        }
+    }
     
     // SOC values persistence
     private val _currentSOC = mutableStateOf(
@@ -92,6 +70,94 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
     )
     val appLanguage: State<String> = _appLanguage
     
+    // Optional Renault account, used to read the current charge level from the car
+    private val renaultStore = RenaultAccountStore(application)
+    private val renaultApi = RenaultApi(
+        debugLog = if (application.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            { message -> android.util.Log.d("RenaultApi", message) }
+        } else {
+            null
+        }
+    )
+    private val _renaultAccount = mutableStateOf(renaultStore.load())
+    val renaultAccount: State<RenaultAccount?> = _renaultAccount
+
+    private val _renaultBusy = mutableStateOf(false)
+    val renaultBusy: State<Boolean> = _renaultBusy
+
+    /** Last error from signing in or reading the car, shown until the next attempt. */
+    private val _renaultError = mutableStateOf<RenaultException?>(null)
+    val renaultError: State<RenaultException?> = _renaultError
+
+    /** Last battery status read from the car in this app session. */
+    private val _carBattery = mutableStateOf<RenaultBattery?>(null)
+    val carBattery: State<RenaultBattery?> = _carBattery
+
+    private var carSocReadOnStart = false
+
+    fun renaultLogin(email: String, password: String, country: String) {
+        if (_renaultBusy.value) return
+        _renaultBusy.value = true
+        _renaultError.value = null
+        viewModelScope.launch {
+            try {
+                val login = renaultApi.login(email, password, country)
+                val account = RenaultAccount(email.trim(), login.session, login.vehicles, login.vehicles.first().vin)
+                renaultStore.save(account)
+                _renaultAccount.value = account
+                _carBattery.value = null
+                carSocReadOnStart = false
+            } catch (e: RenaultException) {
+                _renaultError.value = e
+            } finally {
+                _renaultBusy.value = false
+            }
+        }
+    }
+
+    fun renaultLogout() {
+        renaultStore.clear()
+        _renaultAccount.value = null
+        _renaultError.value = null
+        _carBattery.value = null
+    }
+
+    fun selectRenaultVehicle(vin: String) {
+        val account = _renaultAccount.value ?: return
+        if (account.selectedVin == vin) return
+        val updated = account.copy(selectedVin = vin)
+        renaultStore.save(updated)
+        _renaultAccount.value = updated
+        _carBattery.value = null
+        carSocReadOnStart = false
+    }
+
+    /** Reads the charge level once per app start, so a manually entered value is not overwritten later. */
+    fun readCarSocOnStart() {
+        if (carSocReadOnStart || _renaultAccount.value == null) return
+        carSocReadOnStart = true
+        readCarSoc()
+    }
+
+    /** Reads the charge level from the car and uses it as the current charge. */
+    fun readCarSoc() {
+        val account = _renaultAccount.value ?: return
+        if (_renaultBusy.value) return
+        _renaultBusy.value = true
+        _renaultError.value = null
+        viewModelScope.launch {
+            try {
+                val battery = renaultApi.batteryStatus(account.session, account.selectedVin)
+                _carBattery.value = battery
+                setCurrentSOC(battery.level.toFloat())
+            } catch (e: RenaultException) {
+                _renaultError.value = e
+            } finally {
+                _renaultBusy.value = false
+            }
+        }
+    }
+
     fun setAppLanguage(languageCode: String) {
         _appLanguage.value = languageCode
         preferences.edit().putString("appLanguage", languageCode).apply()
@@ -100,29 +166,16 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
     fun setBatteryCapacity(capacity: Double) {
         _batteryCapacity.value = capacity
         preferences.edit().putFloat("batteryCapacity", capacity.toFloat()).apply()
-        updateStateFlow()
     }
     
     fun setStateOfHealth(soh: Double) {
         _stateOfHealth.value = soh
-        // Convert percentage to decimal for StateFlow
         preferences.edit().putFloat("stateOfHealth", (soh / 100.0).toFloat()).apply()
-        updateStateFlow()
     }
     
     fun setChargeLosses(losses: Double) {
         _chargeLosses.value = losses
-        // Convert percentage to decimal for StateFlow
         preferences.edit().putFloat("chargeLosses", (losses / 100.0).toFloat()).apply()
-        updateStateFlow()
-    }
-    
-    private fun updateStateFlow() {
-        _settings.value = BatterySettings(
-            batteryCapacity = _batteryCapacity.value.toFloat(),
-            stateOfHealth = (_stateOfHealth.value / 100.0).toFloat(),
-            chargeLosses = (_chargeLosses.value / 100.0).toFloat()
-        )
     }
     
     // Calculate effective battery capacity considering SOH
@@ -141,27 +194,16 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
     fun setGoEChargerEnabled(enabled: Boolean) {
         _goEChargerEnabled.value = enabled
         preferences.edit().putBoolean("goEChargerEnabled", enabled).apply()
-        updateGoEChargerStateFlow()
     }
     
     fun setGoEChargerIpAddress(ipAddress: String) {
         _goEChargerIpAddress.value = ipAddress
         preferences.edit().putString("goEChargerIpAddress", ipAddress).apply()
-        updateGoEChargerStateFlow()
     }
     
-    fun setGoEChargerConnectionStatus(status: String) {
+    fun setGoEChargerConnectionStatus(status: GoEConnectionStatus) {
         _goEChargerConnectionStatus.value = status
-        preferences.edit().putString("goEChargerConnectionStatus", status).apply()
-        updateGoEChargerStateFlow()
-    }
-    
-    private fun updateGoEChargerStateFlow() {
-        _goEChargerSettings.value = GoEChargerSettings(
-            enabled = _goEChargerEnabled.value,
-            ipAddress = _goEChargerIpAddress.value,
-            connectionStatus = _goEChargerConnectionStatus.value
-        )
+        preferences.edit().putString("goEChargerConnectionStatus", status.name).apply()
     }
     
     // SOC values management with validation
@@ -191,11 +233,6 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
         preferences.edit().putFloat("targetSOC", clampedSoc).apply()
     }
     
-    // Helper function to check if current SOC configuration is valid
-    fun isSOCConfigurationValid(): Boolean {
-        return _currentSOC.value <= _targetSOC.value
-    }
-    
     enum class SOCValidationError {
         CURRENT_EXCEEDS_TARGET,
         TARGET_TOO_CLOSE
@@ -206,15 +243,6 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
         return when {
             _currentSOC.value > _targetSOC.value -> SOCValidationError.CURRENT_EXCEEDS_TARGET
             _targetSOC.value - _currentSOC.value < 1f -> SOCValidationError.TARGET_TOO_CLOSE
-            else -> null
-        }
-    }
-
-    // Get validation message for current SOC state (legacy)
-    fun getSOCValidationMessage(): String? {
-        return when {
-            _currentSOC.value > _targetSOC.value -> "Current charge cannot exceed target charge"
-            _targetSOC.value - _currentSOC.value < 1f -> "Target charge should be higher than current charge"
             else -> null
         }
     }

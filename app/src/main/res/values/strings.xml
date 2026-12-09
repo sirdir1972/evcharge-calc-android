@@ -3,15 +3,11 @@
     <string name="current_charge">Current Charge</string>
     <string name="target_charge">Target Charge</string>
     <string name="charge_required">Charge Required</string>
-    <string name="energy_needed">Energy Needed</string>
-    <string name="soc_increase">SOC Increase</string>
     <string name="effective_capacity">Effective Capacity</string>
     <string name="settings">Settings</string>
-    <string name="open_settings">Open Settings</string>
     <string name="battery_capacity">Battery Capacity</string>
     <string name="state_of_health">State of Health</string>
     <string name="charge_losses">Charge Losses</string>
-    <string name="quick_presets">Quick Presets</string>
     <string name="preset_daily_80">Daily 80%</string>
     <string name="preset_top_up_90">Top Up 90%</string>
     <string name="preset_road_trip_100">Road Trip 100%</string>
@@ -28,17 +24,17 @@
     
     <!-- go-eCharger -->
     <string name="goe_integration">go-eCharger Integration</string>
-    <string name="goe_control_title">go-eCharger Control</string>
     <string name="enable_goe">Enable go-eCharger</string>
     <string name="enable_goe_desc">Push charge limits to charger</string>
     <string name="charger_ip_address">Charger IP Address</string>
-    <string name="energy_limit_format">Energy limit: %1$.1f kWh</string>
-    <string name="energy_limit_wh_format">(%1$d Wh)</string>
-    <string name="btn_set_energy_limit">Set Energy Limit</string>
+    <string name="btn_set_limit_format">Set %1$.2f kWh limit</string>
     <string name="btn_pushing">Pushing…</string>
     <string name="goe_limit_success">✓ Energy limit set successfully</string>
-    <string name="goe_limit_actual">Charger limit: %1$.3f kWh</string>
-    <string name="goe_limit_disabled">Charger limit: disabled</string>
+    <string name="goe_error_refused">Refused – check IP and Wi-Fi</string>
+    <string name="goe_error_timeout">Charger not responding</string>
+    <string name="goe_limit_reload">Reload charger limit</string>
+    <string name="goe_limit_actual">Currently set on charger: %1$.2f kWh</string>
+    <string name="goe_limit_disabled">Currently set on charger: no limit</string>
     <string name="goe_limit_loading">Reading charger limit…</string>
     <string name="goe_limit_verifying">Checking charger limit…</string>
     <string name="goe_limit_unavailable">Charger limit unavailable</string>
@@ -60,4 +56,25 @@
     <string name="language">Language</string>
     <string name="system_default">System Default</string>
     <string name="incl_losses_format">incl. %1$d%% loss</string>
+
+    <!-- Renault account -->
+    <string name="renault_account">Renault Account (optional)</string>
+    <string name="renault_account_desc">Sign in with your My Renault account to read the current charge level from your car. You can still set it manually.</string>
+    <string name="renault_email">E-mail</string>
+    <string name="renault_password">Password</string>
+    <string name="renault_country">Country</string>
+    <string name="renault_login">Sign in</string>
+    <string name="renault_logout">Sign out</string>
+    <string name="renault_signed_in_as">Signed in as %1$s</string>
+    <string name="renault_vehicle">Vehicle</string>
+    <string name="renault_privacy_note">Your password is not stored. This uses the unofficial My Renault interface, which may stop working at any time.</string>
+    <string name="renault_soc_from_car">From car: %1$d%%</string>
+    <string name="renault_soc_from_car_at">From car: %1$d%% (%2$s)</string>
+    <string name="renault_soc_loading">Reading charge level from car…</string>
+    <string name="renault_refresh">Read charge level from car</string>
+    <string name="renault_error_credentials">Wrong e-mail or password</string>
+    <string name="renault_error_session">Renault session expired. Please sign in again in Settings.</string>
+    <string name="renault_error_network">No connection to Renault</string>
+    <string name="renault_error_no_vehicle">No vehicle found in this account</string>
+    <string name="renault_error_api">Renault error: %1$s</string>
 </resources>

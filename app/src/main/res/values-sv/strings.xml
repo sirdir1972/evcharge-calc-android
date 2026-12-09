@@ -3,15 +3,11 @@
     <string name="current_charge">Nuvarande laddning</string>
     <string name="target_charge">Målladdning</string>
     <string name="charge_required">Laddningsbehov</string>
-    <string name="energy_needed">Energi som behövs</string>
-    <string name="soc_increase">SOC-ökning</string>
     <string name="effective_capacity">Effektiv kapacitet</string>
     <string name="settings">Inställningar</string>
-    <string name="open_settings">Öppna inställningar</string>
     <string name="battery_capacity">Batterikapacitet</string>
     <string name="state_of_health">Hälsotillstånd</string>
     <string name="charge_losses">Laddningsförluster</string>
-    <string name="quick_presets">Snabbval</string>
     <string name="preset_daily_80">Vardag 80%</string>
     <string name="preset_top_up_90">Påfyllning 90%</string>
     <string name="preset_road_trip_100">Långresa 100%</string>
@@ -28,13 +24,10 @@
     
     <!-- go-eCharger -->
     <string name="goe_integration">go-eCharger-integration</string>
-    <string name="goe_control_title">go-eCharger-styrning</string>
     <string name="enable_goe">Aktivera go-eCharger</string>
     <string name="enable_goe_desc">Skicka laddningsgränser till laddaren</string>
     <string name="charger_ip_address">Laddarens IP-adress</string>
-    <string name="energy_limit_format">Energigräns: %1$.1f kWh</string>
-    <string name="energy_limit_wh_format">(%1$d Wh)</string>
-    <string name="btn_set_energy_limit">Ställ in energigräns</string>
+    <string name="btn_set_limit_format">Ställ in gräns på %1$.2f kWh</string>
     <string name="btn_pushing">Skickar…</string>
     <string name="goe_limit_success">✓ Energigräns inställd</string>
     <string name="test">Testa</string>
@@ -53,4 +46,37 @@
     <string name="error_target_higher_than_current">Målladdning bör vara högre än nuvarande laddning</string>
     <string name="language">Språk</string>
     <string name="system_default">Systemstandard</string>
+
+    <!-- go-eCharger limit -->
+    <string name="goe_error_refused">Nekad – kontrollera IP och wifi</string>
+    <string name="goe_error_timeout">Laddaren svarar inte</string>
+    <string name="goe_limit_reload">Läs in laddarens gräns igen</string>
+    <string name="goe_limit_actual">Inställt på laddaren nu: %1$.2f kWh</string>
+    <string name="goe_limit_disabled">Inställt på laddaren nu: ingen gräns</string>
+    <string name="goe_limit_loading">Läser laddarens gräns…</string>
+    <string name="goe_limit_verifying">Kontrollerar laddarens gräns…</string>
+    <string name="goe_limit_unavailable">Laddarens gräns inte tillgänglig</string>
+    <string name="goe_limit_unconfirmed">Laddarens gräns kunde inte bekräftas efter 3 försök.</string>
+    <string name="incl_losses_format">inkl. %1$d%% förlust</string>
+
+    <!-- Renault account -->
+    <string name="renault_account">Renault-konto (valfritt)</string>
+    <string name="renault_account_desc">Logga in med ditt My Renault-konto för att läsa aktuell laddnivå från bilen. Du kan fortfarande ange den manuellt.</string>
+    <string name="renault_email">E-post</string>
+    <string name="renault_password">Lösenord</string>
+    <string name="renault_country">Land</string>
+    <string name="renault_login">Logga in</string>
+    <string name="renault_logout">Logga ut</string>
+    <string name="renault_signed_in_as">Inloggad som %1$s</string>
+    <string name="renault_vehicle">Fordon</string>
+    <string name="renault_privacy_note">Lösenordet sparas inte. Använder det inofficiella My Renault-gränssnittet, som kan sluta fungera när som helst.</string>
+    <string name="renault_soc_from_car">Från bilen: %1$d%%</string>
+    <string name="renault_soc_from_car_at">Från bilen: %1$d%% (%2$s)</string>
+    <string name="renault_soc_loading">Läser laddnivå från bilen…</string>
+    <string name="renault_refresh">Läs laddnivå från bilen</string>
+    <string name="renault_error_credentials">Fel e-post eller lösenord</string>
+    <string name="renault_error_session">Renault-sessionen har gått ut. Logga in igen i inställningarna.</string>
+    <string name="renault_error_network">Ingen anslutning till Renault</string>
+    <string name="renault_error_no_vehicle">Inget fordon hittades i detta konto</string>
+    <string name="renault_error_api">Renault-fel: %1$s</string>
 </resources>

@@ -20,8 +20,8 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
-import kotlin.math.ceil
 
 @Composable
 fun MainScreen(
@@ -63,8 +63,22 @@ fun MainScreen(
         mutableStateOf<GoEChargerLimitUpdate?>(null)
     }
 
+    LaunchedEffect(settingsManager.renaultAccount.value) {
+        settingsManager.readCarSocOnStart()
+    }
+
+    var readingLimit by remember { mutableStateOf(false) }
+    val readChargerLimit: suspend () -> Unit = {
+        readingLimit = true
+        try {
+            chargerLimit = goEChargerApi.readEnergyLimit(chargerAddress)
+        } finally {
+            readingLimit = false
+        }
+    }
+
     LaunchedEffect(chargerConfigured, chargerAddress) {
-        if (chargerConfigured) chargerLimit = goEChargerApi.readEnergyLimit(chargerAddress)
+        if (chargerConfigured) readChargerLimit()
     }
 
     // Update text fields when sliders change
@@ -188,12 +202,19 @@ fun MainScreen(
                             currentSOCError = null
                         },
                         valueRange = 0f..100f,
+                        steps = 99, // whole percent, matching the displayed value and the presets
                         modifier = Modifier.fillMaxWidth(),
                         colors = SliderDefaults.colors(
                             thumbColor = if (currentSOCError != null) Color.Red else Color(0xFFFF8C00),
-                            activeTrackColor = if (currentSOCError != null) Color.Red else Color(0xFFFF8C00)
+                            activeTrackColor = if (currentSOCError != null) Color.Red else Color(0xFFFF8C00),
+                            activeTickColor = Color.Transparent,
+                            inactiveTickColor = Color.Transparent
                         )
                     )
+
+                    if (settingsManager.renaultAccount.value != null) {
+                        CarSocStatus(settingsManager)
+                    }
                 }
 
                 HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
@@ -265,10 +286,13 @@ fun MainScreen(
                             targetSOCError = null
                         },
                         valueRange = 0f..100f,
+                        steps = 99, // whole percent, matching the displayed value and the presets
                         modifier = Modifier.fillMaxWidth(),
                         colors = SliderDefaults.colors(
                             thumbColor = if (targetSOCError != null) Color.Red else Color(0xFF2E7D32),
-                            activeTrackColor = if (targetSOCError != null) Color.Red else Color(0xFF2E7D32)
+                            activeTrackColor = if (targetSOCError != null) Color.Red else Color(0xFF2E7D32),
+                            activeTickColor = Color.Transparent,
+                            inactiveTickColor = Color.Transparent
                         )
                     )
 
@@ -443,28 +467,37 @@ fun MainScreen(
                         actualWh == null -> stringResource(R.string.goe_limit_disabled)
                         else -> stringResource(R.string.goe_limit_actual, actualWh / 1000)
                     }
-                    Text(statusText, style = MaterialTheme.typography.bodyMedium)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            statusText,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(
+                            onClick = {
+                                pushResult = null
+                                scope.launch { readChargerLimit() }
+                            },
+                            enabled = !readingLimit && !pushingLimit
+                        ) {
+                            if (readingLimit) {
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.Refresh,
+                                    contentDescription = stringResource(R.string.goe_limit_reload)
+                                )
+                            }
+                        }
+                    }
 
                     if (targetSOC > currentSOC && energyNeeded.isFinite() && energyNeeded > 0) {
-                        val energyNeededRounded = ceil(energyNeeded * 10.0) / 10.0
-                        val energyNeededWh = (energyNeededRounded * 1000).roundToInt()
+                        // Same 0.01 kWh rounding as the value shown under Charge Required
+                        val energyNeededWh = (energyNeeded * 100).roundToInt() * 10
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.energy_limit_format, energyNeededRounded),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = stringResource(R.string.energy_limit_wh_format, energyNeededWh),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
 
                         Button(
                             onClick = {
@@ -506,7 +539,7 @@ fun MainScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(R.string.btn_set_energy_limit), fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.btn_set_limit_format, energyNeededWh / 1000.0), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

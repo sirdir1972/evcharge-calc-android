@@ -14,6 +14,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.core.os.ConfigurationCompat
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -56,6 +60,16 @@ fun SettingsScreen(
     var goEChargerIpText by remember { mutableStateOf(settingsManager.goEChargerIpAddress.value) }
     val goEChargerApi = remember { GoEChargerApi() }
     val scope = rememberCoroutineScope()
+
+    // Tell the keyboard the app language, so it offers that language's decimal separator.
+    // Both "," and "." are accepted when parsing.
+    val appLocale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0]
+    val decimalKeyboard = remember(appLocale) {
+        KeyboardOptions(
+            keyboardType = KeyboardType.Decimal,
+            hintLocales = appLocale?.let { LocaleList(Locale(it.toLanguageTag())) }
+        )
+    }
     
     // Update text fields when slider values change
     LaunchedEffect(settingsManager.batteryCapacity.value) {
@@ -150,7 +164,7 @@ fun SettingsScreen(
                                     textAlign = TextAlign.End
                                 ),
                                 suffix = { Text(" kWh", style = MaterialTheme.typography.bodySmall) },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                keyboardOptions = decimalKeyboard,
                                 singleLine = true
                             )
                         }
@@ -162,7 +176,9 @@ fun SettingsScreen(
                             steps = 379, // (200-10)*2 for 0.5 step increments
                             colors = SliderDefaults.colors(
                                 thumbColor = MaterialTheme.colorScheme.primary,
-                                activeTrackColor = MaterialTheme.colorScheme.primary
+                                activeTrackColor = MaterialTheme.colorScheme.primary,
+                                activeTickColor = Color.Transparent,
+                                inactiveTickColor = Color.Transparent
                             )
                         )
                     }
@@ -195,7 +211,7 @@ fun SettingsScreen(
                                     textAlign = TextAlign.End
                                 ),
                                 suffix = { Text(" %", style = MaterialTheme.typography.bodySmall) },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                keyboardOptions = decimalKeyboard,
                                 singleLine = true
                             )
                         }
@@ -207,7 +223,9 @@ fun SettingsScreen(
                             steps = 99, // (100-50)*2 for 0.5 step increments
                             colors = SliderDefaults.colors(
                                 thumbColor = Color(0xFF4CAF50),
-                                activeTrackColor = Color(0xFF4CAF50)
+                                activeTrackColor = Color(0xFF4CAF50),
+                                activeTickColor = Color.Transparent,
+                                inactiveTickColor = Color.Transparent
                             )
                         )
                     }
@@ -240,7 +258,7 @@ fun SettingsScreen(
                                     textAlign = TextAlign.End
                                 ),
                                 suffix = { Text(" %", style = MaterialTheme.typography.bodySmall) },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                keyboardOptions = decimalKeyboard,
                                 singleLine = true
                             )
                         }
@@ -252,7 +270,9 @@ fun SettingsScreen(
                             steps = 39, // (25-5)*2 for 0.5 step increments
                             colors = SliderDefaults.colors(
                                 thumbColor = Color(0xFFFF9800),
-                                activeTrackColor = Color(0xFFFF9800)
+                                activeTrackColor = Color(0xFFFF9800),
+                                activeTickColor = Color.Transparent,
+                                inactiveTickColor = Color.Transparent
                             )
                         )
                     }
@@ -352,7 +372,7 @@ fun SettingsScreen(
                             onCheckedChange = { enabled ->
                                 settingsManager.setGoEChargerEnabled(enabled)
                                 if (!enabled) {
-                                    settingsManager.setGoEChargerConnectionStatus("Not tested")
+                                    settingsManager.setGoEChargerConnectionStatus(GoEConnectionStatus.UNTESTED)
                                 }
                             }
                         )
@@ -377,7 +397,7 @@ fun SettingsScreen(
                                         goEChargerIpText = newIp
                                         // Only reset connection status if IP actually changed
                                         if (newIp != settingsManager.goEChargerIpAddress.value) {
-                                            settingsManager.setGoEChargerConnectionStatus("Not tested")
+                                            settingsManager.setGoEChargerConnectionStatus(GoEConnectionStatus.UNTESTED)
                                         }
                                         settingsManager.setGoEChargerIpAddress(newIp)
                                     },
@@ -390,17 +410,10 @@ fun SettingsScreen(
                                 Button(
                                     onClick = {
                                         scope.launch {
-                                            settingsManager.setGoEChargerConnectionStatus("Testing...")
-                                            val result = goEChargerApi.testConnection(goEChargerIpText)
-                                            if (result.success) {
-                                                settingsManager.setGoEChargerConnectionStatus(
-                                                    "✓ ${result.data ?: "Connected"}"
-                                                )
-                                            } else {
-                                                settingsManager.setGoEChargerConnectionStatus(
-                                                    "✗ ${result.error ?: "Failed"}"
-                                                )
-                                            }
+                                            settingsManager.setGoEChargerConnectionStatus(GoEConnectionStatus.TESTING)
+                                            settingsManager.setGoEChargerConnectionStatus(
+                                                goEChargerApi.testConnection(goEChargerIpText)
+                                            )
                                         }
                                     },
                                     enabled = goEChargerIpText.isNotBlank()
@@ -419,18 +432,27 @@ fun SettingsScreen(
                                     text = stringResource(R.string.connection_status),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
+                                val status = settingsManager.goEChargerConnectionStatus.value
                                 Text(
-                                    text = settingsManager.goEChargerConnectionStatus.value,
+                                    text = when (status) {
+                                        GoEConnectionStatus.UNTESTED -> stringResource(R.string.not_tested)
+                                        GoEConnectionStatus.TESTING -> stringResource(R.string.testing)
+                                        GoEConnectionStatus.CONNECTED -> "✓ " + stringResource(R.string.connected)
+                                        GoEConnectionStatus.REFUSED -> "✗ " + stringResource(R.string.goe_error_refused)
+                                        GoEConnectionStatus.TIMEOUT -> "✗ " + stringResource(R.string.goe_error_timeout)
+                                        GoEConnectionStatus.FAILED -> "✗ " + stringResource(R.string.failed)
+                                    },
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
-                                    color = when {
-                                        settingsManager.goEChargerConnectionStatus.value.startsWith("✓") -> 
-                                            Color(0xFF4CAF50)
-                                        settingsManager.goEChargerConnectionStatus.value.startsWith("✗") -> 
-                                            Color(0xFFF44336)
-                                        settingsManager.goEChargerConnectionStatus.value == "Testing..." -> 
-                                            MaterialTheme.colorScheme.primary
-                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                    textAlign = TextAlign.End,
+                                    modifier = Modifier.padding(start = 12.dp),
+                                    color = when (status) {
+                                        GoEConnectionStatus.CONNECTED -> Color(0xFF4CAF50)
+                                        GoEConnectionStatus.REFUSED,
+                                        GoEConnectionStatus.TIMEOUT,
+                                        GoEConnectionStatus.FAILED -> Color(0xFFF44336)
+                                        GoEConnectionStatus.TESTING -> MaterialTheme.colorScheme.primary
+                                        GoEConnectionStatus.UNTESTED -> MaterialTheme.colorScheme.onSurfaceVariant
                                     }
                                 )
                             }
@@ -439,6 +461,8 @@ fun SettingsScreen(
                 }
             }
             
+            RenaultSettingsCard(settingsManager)
+
             // Language Selection Card
             Card(
                 modifier = Modifier.fillMaxWidth(),

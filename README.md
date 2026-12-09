@@ -14,6 +14,7 @@ If you need to configure your charging station or timer to stop at a specific am
 - **Accurate Calculation**: Factors in usable battery capacity (kWh), State of Health (SOH degradation), and charging efficiency losses.
 - **Quick Presets**: One-tap buttons for common target levels (Daily 80%, Top Up 90%, Road Trip 100%).
 - **go-e Charger Integration**: Read the wallbox’s configured energy limit and send the calculated limit over the local HTTP API.
+- **Renault Account (optional)**: Sign in with My Renault to read the car’s current charge level instead of entering it. This uses Renault’s unofficial API and may stop working without notice.
 - **Persistent Settings**: Saves battery parameters and charger configuration locally.
 
 ## go-e Charger setup
