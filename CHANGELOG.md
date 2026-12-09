@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+- New app icon: a charge gauge with a lightning bolt, as an adaptive icon with a monochrome layer for themed icons.
+
 ## [1.3] - 2026-12-09 (versionCode 5)
 
 - Optional My Renault sign-in in Settings: reads the current charge level from the car on app start or on demand. The value can still be changed manually. Only an encrypted login token is stored, never the password, and it is excluded from backups.
