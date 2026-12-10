@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Vehicle status page (info button next to the car's charge level and next to the vehicle in Settings): battery and charging, mileage, charge mode, locks, tyre pressure, climate, location and vehicle details. Only values the car actually reports are shown.
+- The app background now also fills the area behind the status and navigation bars, so their icons are readable in dark mode.
+- Vehicle names saved by 1.3 no longer end in “ · ” when the car has no registration number.
 - Reads the car's charge level (at most once a minute) and the charger limit again whenever the app returns to the foreground. A manually entered charge level is kept unless the car reports a new value.
 - Remove the deprecated status bar colour call and update androidx.activity to 1.10.1 (Play Console edge-to-edge warnings).
 - New app icon: a charge gauge with a lightning bolt, as an adaptive icon with a monochrome layer for themed icons.

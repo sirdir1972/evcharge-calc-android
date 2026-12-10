@@ -33,7 +33,11 @@ class RenaultAccountStore(context: Context) {
         val token = preferences.getString(KEY_TOKEN, null)?.let(::decrypt) ?: return null
         val vins = preferences.getString(KEY_VINS, null)?.split(SEPARATOR).orEmpty()
         val labels = preferences.getString(KEY_LABELS, null)?.split(SEPARATOR).orEmpty()
-        val vehicles = vins.zip(labels).filter { it.first.isNotEmpty() }.map { RenaultVehicle(it.first, it.second) }
+        val vehicles = vins.zip(labels).filter { it.first.isNotEmpty() }.map { (vin, label) ->
+            // Labels saved by 1.3 could end in " · " when the car had no registration number.
+            val cleaned = label.split("·").map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" · ")
+            RenaultVehicle(vin, cleaned.ifEmpty { vin })
+        }
         val session = RenaultSession(
             loginToken = token,
             personId = preferences.getString(KEY_PERSON, null) ?: return null,

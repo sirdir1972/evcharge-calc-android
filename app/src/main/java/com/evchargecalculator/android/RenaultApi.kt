@@ -2,6 +2,8 @@ package com.evchargecalculator.android
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -36,6 +38,22 @@ data class RenaultBattery(
     val level: Int,
     val timestamp: String?,
     val autonomyKm: Int?
+)
+
+/**
+ * Raw attributes of each status endpoint; null where the car or backend reported nothing.
+ * Which values are present differs between models and from one request to the next.
+ */
+data class RenaultVehicleStatus(
+    val battery: JsonObject?,
+    val cockpit: JsonObject?,
+    val hvac: JsonObject?,
+    val chargeMode: JsonObject?,
+    val location: JsonObject?,
+    val lock: JsonObject?,
+    val pressure: JsonObject?,
+    /** `vehicleDetails` from the account's vehicle list. */
+    val details: JsonObject?
 )
 
 data class RenaultLogin(val session: RenaultSession, val vehicles: List<RenaultVehicle>)
@@ -134,6 +152,64 @@ class RenaultApi(
             "/commerce/v1/accounts/${session.accountId}/kamereon/kca/car-adapter/v2/cars/$vin/battery-status"
         )
         parseBatteryStatus(response)
+    }
+
+    /** Reads everything the car offers; endpoints without data are left out instead of failing. */
+    suspend fun vehicleStatus(session: RenaultSession, vin: String): RenaultVehicleStatus = withContext(Dispatchers.IO) {
+        val car = "/commerce/v1/accounts/${session.accountId}/kamereon/kca/car-adapter"
+        var firstError: RenaultException? = null
+        fun attributes(vararg paths: String): JsonObject? {
+            for (path in paths) {
+                try {
+                    return kamereon(session, path).obj("data")?.obj("attributes")
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: RenaultException) {
+                    // A stored token that is no longer accepted affects every endpoint.
+                    if (e.kind == RenaultException.Kind.SESSION_EXPIRED) throw e
+                    if (firstError == null) firstError = e
+                } catch (e: IOException) {
+                    if (firstError == null) firstError = RenaultException(RenaultException.Kind.NETWORK, e.message)
+                } catch (e: Exception) {
+                    if (firstError == null) firstError = RenaultException(RenaultException.Kind.API, e.message)
+                }
+            }
+            return null
+        }
+
+        // The first request also fetches the JWT that the parallel requests then share.
+        val battery = attributes("$car/v2/cars/$vin/battery-status")
+        coroutineScope {
+            val cockpit = async { attributes("$car/v1/cars/$vin/cockpit", "$car/v2/cars/$vin/cockpit") }
+            val hvac = async { attributes("$car/v1/cars/$vin/hvac-status") }
+            val chargeMode = async { attributes("$car/v1/cars/$vin/charge-mode") }
+            val location = async { attributes("$car/v1/cars/$vin/location") }
+            val lock = async { attributes("$car/v1/cars/$vin/lock-status") }
+            val pressure = async { attributes("$car/v1/cars/$vin/pressure") }
+            val details = async {
+                try {
+                    val response = kamereon(session, "/commerce/v1/accounts/${session.accountId}/vehicles")
+                    (response["vehicleLinks"] as? JsonArray).orEmpty()
+                        .mapNotNull { it as? JsonObject }
+                        .firstOrNull { (it.string("vin") ?: it.obj("vehicleDetails")?.string("vin")) == vin }
+                        ?.obj("vehicleDetails")
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+            }
+            val status = RenaultVehicleStatus(
+                battery, cockpit.await(), hvac.await(), chargeMode.await(),
+                location.await(), lock.await(), pressure.await(), details.await()
+            )
+            val nothing = listOf(
+                status.battery, status.cockpit, status.hvac, status.chargeMode,
+                status.location, status.lock, status.pressure, status.details
+            ).all { it == null }
+            if (nothing) throw firstError ?: RenaultException(RenaultException.Kind.API, "No data")
+            status
+        }
     }
 
     private fun fetchVehicles(session: RenaultSession): List<RenaultVehicle> {

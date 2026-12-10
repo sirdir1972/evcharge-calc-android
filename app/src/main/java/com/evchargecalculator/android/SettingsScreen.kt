@@ -49,7 +49,8 @@ val supportedLanguages = listOf(
 @Composable
 fun SettingsScreen(
     settingsManager: SettingsManager,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onStatusClick: () -> Unit
 ) {
     // State for text fields
     var batteryCapacityText by remember { mutableStateOf("%.1f".format(settingsManager.batteryCapacity.value)) }
@@ -461,7 +462,7 @@ fun SettingsScreen(
                 }
             }
             
-            RenaultSettingsCard(settingsManager)
+            RenaultSettingsCard(settingsManager, onStatusClick)
 
             // Language Selection Card
             Card(

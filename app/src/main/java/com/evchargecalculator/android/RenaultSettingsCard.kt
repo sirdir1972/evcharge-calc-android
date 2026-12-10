@@ -1,6 +1,7 @@
 package com.evchargecalculator.android
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -48,7 +50,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 @Composable
-fun RenaultSettingsCard(settingsManager: SettingsManager) {
+fun RenaultSettingsCard(settingsManager: SettingsManager, onStatusClick: () -> Unit) {
     val account = settingsManager.renaultAccount.value
     val busy = settingsManager.renaultBusy.value
     val error = settingsManager.renaultError.value
@@ -80,14 +82,21 @@ fun RenaultSettingsCard(settingsManager: SettingsManager) {
                     text = stringResource(R.string.renault_signed_in_as, account.email),
                     style = MaterialTheme.typography.bodyLarge
                 )
-                if (account.vehicles.size > 1) {
-                    VehiclePicker(account) { settingsManager.selectRenaultVehicle(it) }
-                } else {
-                    Text(
-                        text = "${stringResource(R.string.renault_vehicle)}: ${account.selectedVehicle?.label ?: account.selectedVin}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        if (account.vehicles.size > 1) {
+                            VehiclePicker(account) { settingsManager.selectRenaultVehicle(it) }
+                        } else {
+                            Text(
+                                text = "${stringResource(R.string.renault_vehicle)}: ${account.selectedVehicle?.label ?: account.selectedVin}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    IconButton(onClick = onStatusClick) {
+                        Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.status_open))
+                    }
                 }
                 OutlinedButton(
                     onClick = { settingsManager.renaultLogout() },
@@ -242,7 +251,7 @@ fun renaultErrorText(error: RenaultException): String = when (error.kind) {
 
 /** One line under the current charge: what the car reported, with a button to read it again. */
 @Composable
-fun CarSocStatus(settingsManager: SettingsManager) {
+fun CarSocStatus(settingsManager: SettingsManager, onStatusClick: () -> Unit) {
     val busy = settingsManager.renaultBusy.value
     val battery = settingsManager.carBattery.value
     val error = settingsManager.renaultError.value
@@ -272,6 +281,9 @@ fun CarSocStatus(settingsManager: SettingsManager) {
             color = color,
             modifier = Modifier.weight(1f)
         )
+        IconButton(onClick = onStatusClick) {
+            Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.status_open))
+        }
         IconButton(onClick = { settingsManager.readCarSoc() }, enabled = !busy) {
             if (busy) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)

@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Settings
 @Composable
 fun MainScreen(
     onSettingsClick: () -> Unit,
+    onStatusClick: () -> Unit,
     settingsManager: SettingsManager = viewModel()
 ) {
     // Use persistent SOC values from SettingsManager
@@ -228,7 +229,7 @@ fun MainScreen(
                     )
 
                     if (settingsManager.renaultAccount.value != null) {
-                        CarSocStatus(settingsManager)
+                        CarSocStatus(settingsManager, onStatusClick)
                     }
                 }
 

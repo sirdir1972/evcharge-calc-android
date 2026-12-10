@@ -93,6 +93,33 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
     private val _carBattery = mutableStateOf<RenaultBattery?>(null)
     val carBattery: State<RenaultBattery?> = _carBattery
 
+    private val _vehicleStatus = mutableStateOf<RenaultVehicleStatus?>(null)
+    /** Everything the car reported on the status page, from the last read in this app session. */
+    val vehicleStatus: State<RenaultVehicleStatus?> = _vehicleStatus
+
+    private val _vehicleStatusBusy = mutableStateOf(false)
+    val vehicleStatusBusy: State<Boolean> = _vehicleStatusBusy
+
+    private val _vehicleStatusError = mutableStateOf<RenaultException?>(null)
+    val vehicleStatusError: State<RenaultException?> = _vehicleStatusError
+
+    fun readVehicleStatus() {
+        val account = _renaultAccount.value ?: return
+        if (_vehicleStatusBusy.value) return
+        _vehicleStatusBusy.value = true
+        _vehicleStatusError.value = null
+        viewModelScope.launch {
+            try {
+                val status = renaultApi.vehicleStatus(account.session, account.selectedVin)
+                if (_renaultAccount.value == account) _vehicleStatus.value = status
+            } catch (e: RenaultException) {
+                _vehicleStatusError.value = e
+            } finally {
+                _vehicleStatusBusy.value = false
+            }
+        }
+    }
+
     /** When the car was last asked automatically (elapsed realtime), to limit requests to Renault. */
     private var lastAutoCarRead = 0L
 
@@ -119,6 +146,7 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
     fun renaultLogout() {
         renaultStore.clear()
         _renaultAccount.value = null
+        _vehicleStatus.value = null
         _renaultError.value = null
         _carBattery.value = null
     }
@@ -129,6 +157,7 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
         val updated = account.copy(selectedVin = vin)
         renaultStore.save(updated)
         _renaultAccount.value = updated
+        _vehicleStatus.value = null
         _carBattery.value = null
         lastAutoCarRead = 0L
     }

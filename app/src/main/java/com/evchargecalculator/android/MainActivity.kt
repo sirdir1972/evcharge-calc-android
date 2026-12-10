@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
@@ -59,13 +60,14 @@ class MainActivity : ComponentActivity() {
                 LocalConfiguration provides localizedConfig
             ) {
                 EVChargeCalculatorTheme {
+                    // The background also fills the area behind the status and navigation bars.
                     Surface(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .safeDrawingPadding(),
+                        modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        EVChargeCalculatorApp(settingsManager)
+                        Box(modifier = Modifier.safeDrawingPadding()) {
+                            EVChargeCalculatorApp(settingsManager)
+                        }
                     }
                 }
             }
@@ -76,18 +78,27 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun EVChargeCalculatorApp(settingsManager: SettingsManager = viewModel()) {
     var currentScreen by remember { mutableStateOf("main") }
+    var statusReturnsTo by remember { mutableStateOf("main") }
     
     when (currentScreen) {
         "main" -> {
             MainScreen(
                 onSettingsClick = { currentScreen = "settings" },
+                onStatusClick = { statusReturnsTo = "main"; currentScreen = "status" },
                 settingsManager = settingsManager
             )
         }
         "settings" -> {
             SettingsScreen(
                 settingsManager = settingsManager,
-                onDismiss = { currentScreen = "main" }
+                onDismiss = { currentScreen = "main" },
+                onStatusClick = { statusReturnsTo = "settings"; currentScreen = "status" }
+            )
+        }
+        "status" -> {
+            VehicleStatusScreen(
+                settingsManager = settingsManager,
+                onBack = { currentScreen = statusReturnsTo }
             )
         }
     }
