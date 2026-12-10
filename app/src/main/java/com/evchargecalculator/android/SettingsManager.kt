@@ -93,7 +93,8 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
     private val _carBattery = mutableStateOf<RenaultBattery?>(null)
     val carBattery: State<RenaultBattery?> = _carBattery
 
-    private var carSocReadOnStart = false
+    /** When the car was last asked automatically (elapsed realtime), to limit requests to Renault. */
+    private var lastAutoCarRead = 0L
 
     fun renaultLogin(email: String, password: String, country: String) {
         if (_renaultBusy.value) return
@@ -106,7 +107,7 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
                 renaultStore.save(account)
                 _renaultAccount.value = account
                 _carBattery.value = null
-                carSocReadOnStart = false
+                lastAutoCarRead = 0L
             } catch (e: RenaultException) {
                 _renaultError.value = e
             } finally {
@@ -129,18 +130,23 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
         renaultStore.save(updated)
         _renaultAccount.value = updated
         _carBattery.value = null
-        carSocReadOnStart = false
+        lastAutoCarRead = 0L
     }
 
-    /** Reads the charge level once per app start, so a manually entered value is not overwritten later. */
-    fun readCarSocOnStart() {
-        if (carSocReadOnStart || _renaultAccount.value == null) return
-        carSocReadOnStart = true
-        readCarSoc()
+    /**
+     * Reads the charge level when the app comes to the foreground, at most once a minute.
+     * A manually entered value is only replaced if the car reports something new.
+     */
+    fun readCarSocAutomatically() {
+        if (_renaultAccount.value == null || _renaultBusy.value) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (lastAutoCarRead != 0L && now - lastAutoCarRead < AUTO_CAR_READ_INTERVAL_MS) return
+        lastAutoCarRead = now
+        readCarSoc(onlyIfChanged = true)
     }
 
     /** Reads the charge level from the car and uses it as the current charge. */
-    fun readCarSoc() {
+    fun readCarSoc(onlyIfChanged: Boolean = false) {
         val account = _renaultAccount.value ?: return
         if (_renaultBusy.value) return
         _renaultBusy.value = true
@@ -148,8 +154,12 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             try {
                 val battery = renaultApi.batteryStatus(account.session, account.selectedVin)
+                if (_renaultAccount.value != account) return@launch
+                val previous = _carBattery.value
                 _carBattery.value = battery
-                setCurrentSOC(battery.level.toFloat())
+                if (!onlyIfChanged || previous == null || previous != battery) {
+                    setCurrentSOC(battery.level.toFloat())
+                }
             } catch (e: RenaultException) {
                 _renaultError.value = e
             } finally {
@@ -245,5 +255,9 @@ class SettingsManager(application: Application) : AndroidViewModel(application) 
             _targetSOC.value - _currentSOC.value < 1f -> SOCValidationError.TARGET_TOO_CLOSE
             else -> null
         }
+    }
+
+    private companion object {
+        const val AUTO_CAR_READ_INTERVAL_MS = 60_000L
     }
 }

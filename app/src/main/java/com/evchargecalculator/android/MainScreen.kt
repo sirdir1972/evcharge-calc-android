@@ -15,6 +15,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -63,8 +66,20 @@ fun MainScreen(
         mutableStateOf<GoEChargerLimitUpdate?>(null)
     }
 
-    LaunchedEffect(settingsManager.renaultAccount.value) {
-        settingsManager.readCarSocOnStart()
+    // Counts each time the app comes to the foreground (including the first start),
+    // so the car and the charger are read again then.
+    var foregroundCount by remember { mutableIntStateOf(0) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) foregroundCount++
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(settingsManager.renaultAccount.value, foregroundCount) {
+        if (foregroundCount > 0) settingsManager.readCarSocAutomatically()
     }
 
     var readingLimit by remember { mutableStateOf(false) }
@@ -77,8 +92,8 @@ fun MainScreen(
         }
     }
 
-    LaunchedEffect(chargerConfigured, chargerAddress) {
-        if (chargerConfigured) readChargerLimit()
+    LaunchedEffect(chargerConfigured, chargerAddress, foregroundCount) {
+        if (chargerConfigured && foregroundCount > 0 && !pushingLimit) readChargerLimit()
     }
 
     // Update text fields when sliders change

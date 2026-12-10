@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Reads the car's charge level (at most once a minute) and the charger limit again whenever the app returns to the foreground. A manually entered charge level is kept unless the car reports a new value.
+- Remove the deprecated status bar colour call and update androidx.activity to 1.10.1 (Play Console edge-to-edge warnings).
 - New app icon: a charge gauge with a lightning bolt, as an adaptive icon with a monochrome layer for themed icons.
 
 ## [1.3] - 2026-12-09 (versionCode 5)
