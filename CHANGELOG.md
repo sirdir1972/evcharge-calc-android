@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.3.1] - 2026-12-10 (versionCode 6)
 
 - Vehicle status page (info button next to the car's charge level and next to the vehicle in Settings): battery and charging, mileage, charge mode, locks, tyre pressure, climate, location and vehicle details. Only values the car actually reports are shown.
 - The app background now also fills the area behind the status and navigation bars, so their icons are readable in dark mode.
