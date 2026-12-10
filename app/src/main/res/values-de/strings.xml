@@ -111,7 +111,6 @@
     <string name="status_open_map">Karte öffnen</string>
     <string name="status_model">Modell</string>
     <string name="status_version">Version</string>
-    <string name="status_energy_type">Antrieb</string>
     <string name="status_battery_type">Akku</string>
     <string name="status_plate">Kennzeichen</string>
     <string name="status_first_registration">Erstzulassung</string>

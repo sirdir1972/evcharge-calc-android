@@ -113,7 +113,6 @@
     <string name="status_open_map">Ouvrir la carte</string>
     <string name="status_model">Modèle</string>
     <string name="status_version">Version</string>
-    <string name="status_energy_type">Énergie</string>
     <string name="status_battery_type">Batterie</string>
     <string name="status_plate">Immatriculation</string>
     <string name="status_first_registration">Première immatriculation</string>

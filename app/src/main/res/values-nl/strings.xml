@@ -113,7 +113,6 @@
     <string name="status_open_map">Kaart openen</string>
     <string name="status_model">Model</string>
     <string name="status_version">Versie</string>
-    <string name="status_energy_type">Aandrijving</string>
     <string name="status_battery_type">Accu</string>
     <string name="status_plate">Kenteken</string>
     <string name="status_first_registration">Eerste toelating</string>

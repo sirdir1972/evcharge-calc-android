@@ -113,7 +113,6 @@
     <string name="status_open_map">Apri mappa</string>
     <string name="status_model">Modello</string>
     <string name="status_version">Versione</string>
-    <string name="status_energy_type">Alimentazione</string>
     <string name="status_battery_type">Batteria</string>
     <string name="status_plate">Targa</string>
     <string name="status_first_registration">Prima immatricolazione</string>

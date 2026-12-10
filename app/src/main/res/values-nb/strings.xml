@@ -113,7 +113,6 @@
     <string name="status_open_map">Åpne kart</string>
     <string name="status_model">Modell</string>
     <string name="status_version">Versjon</string>
-    <string name="status_energy_type">Drivlinje</string>
     <string name="status_battery_type">Batteri</string>
     <string name="status_plate">Registreringsnummer</string>
     <string name="status_first_registration">Første registrering</string>

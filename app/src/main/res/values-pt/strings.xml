@@ -113,7 +113,6 @@
     <string name="status_open_map">Abrir mapa</string>
     <string name="status_model">Modelo</string>
     <string name="status_version">Versão</string>
-    <string name="status_energy_type">Energia</string>
     <string name="status_battery_type">Bateria</string>
     <string name="status_plate">Matrícula</string>
     <string name="status_first_registration">Primeira matrícula</string>

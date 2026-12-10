@@ -111,7 +111,6 @@
     <string name="status_open_map">Open map</string>
     <string name="status_model">Model</string>
     <string name="status_version">Version</string>
-    <string name="status_energy_type">Energy</string>
     <string name="status_battery_type">Battery</string>
     <string name="status_plate">Registration</string>
     <string name="status_first_registration">First registration</string>

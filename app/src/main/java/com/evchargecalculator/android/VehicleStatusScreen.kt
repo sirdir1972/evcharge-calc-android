@@ -199,8 +199,7 @@ private fun statusSections(status: RenaultVehicleStatus, locale: Locale): List<S
         val detailRows = rows(
             row(R.string.status_model, d.obj("model")?.str("label")),
             row(R.string.status_version, d.obj("version")?.str("label")),
-            row(R.string.status_energy_type, d.obj("energy")?.str("label")),
-            row(R.string.status_battery_type, d.obj("battery")?.str("label")),
+            row(R.string.status_battery_type, batteryText(d)),
             row(R.string.status_plate, d.str("registrationNumber")),
             row(R.string.status_first_registration, formatDate(d.str("firstRegistrationDate") ?: d.str("registrationDate"), locale)),
             row(R.string.status_vin, d.str("vin"))
@@ -310,6 +309,22 @@ private fun onOffText(value: String): String = when (value.lowercase(Locale.ROOT
     "on" -> stringResource(R.string.state_on)
     "off" -> stringResource(R.string.state_off)
     else -> value
+}
+
+/**
+ * Battery code (e.g. "BT4MR1") plus the capacity from the vehicle's configuration codes
+ * (e.g. "026KWH" in `vcd`) when present. Renault does not document the codes themselves.
+ */
+private fun batteryText(details: JsonObject): String? {
+    val battery = details.obj("battery")
+    val code = battery?.str("code") ?: battery?.str("label")?.removeSuffix(" BATTERY")
+    val kwh = details.str("vcd")?.split("/")
+        ?.firstNotNullOfOrNull { Regex("""^0*(\d+)KWH$""").find(it)?.groupValues?.get(1) }
+    return when {
+        code != null && kwh != null -> "$kwh kWh ($code)"
+        kwh != null -> "$kwh kWh"
+        else -> code
+    }
 }
 
 /** Date only, for values like "2014-06-30" or a full ISO timestamp. */
